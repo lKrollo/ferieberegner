@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<!-- saved from url=(0074)file:///C:/Users/rhk/OneDrive%20-%20EIVA/Personlig/FerieregnskabLocal.html -->
+<html lang="da"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferieregnskab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10233A;
+    --ink-2:#4A5C70;
+    --ink-3:#8896A4;
+    --ground:#EEF1EE;
+    --paper:#FFFFFF;
+    --line:#D5DAD8;
+    --ferie:#1F7A6C;
+    --ferie-soft:#D6E8E4;
+    --fridag:#B0721C;
+    --fridag-soft:#F2E4CC;
+    --hellig:#8C3B4F;
+    --hellig-soft:#F0DDE1;
+    --klemme:#3A6EA5;
+    --alert:#B23A2E;
+    --radius:3px;
+    --display:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;
+    --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+    --mono:"IBM Plex Mono","SF Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--ground);color:var(--ink);
+    font-family:var(--body);font-size:14px;line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+
+  /* ---------- header ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+  h1{
+    font-family:var(--display);font-weight:600;font-size:52px;line-height:.9;
+    letter-spacing:.01em;text-transform:uppercase;margin:0;
+  }
+  h1 span{color:var(--ferie)}
+  .sub{color:var(--ink-2);max-width:46ch;margin-top:6px}
+  .yearpick{display:flex;align-items:center;gap:8px}
+  .yearpick label{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--ink-2)}
+
+  /* ---------- klippekort (signature) ---------- */
+  .kort{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px;padding:20px 22px}
+  .kort-top{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}
+  .figs{display:flex;flex-wrap:wrap;gap:34px}
+  .fig .n{font-family:var(--mono);font-weight:600;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+  .fig .l{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--ink-2);margin-top:4px}
+  .fig.left .n{color:var(--ferie)}
+  .fig.over .n{color:var(--alert)}
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin-top:20px}
+  .strip .gap{width:14px}
+  .chip{width:22px;height:30px;border-radius:2px;border:1px solid var(--line);background:var(--paper);position:relative}
+  .chip.f-open{border-color:#BBCFCA}
+  .chip.d-open{border-color:#DEC9A6}
+  .chip.f-held{background:var(--ferie);border-color:var(--ferie)}
+  .chip.f-plan{background:repeating-linear-gradient(135deg,var(--ferie) 0 2px,var(--ferie-soft) 2px 5px);border-color:var(--ferie)}
+  .chip.d-held{background:var(--fridag);border-color:var(--fridag)}
+  .chip.d-plan{background:repeating-linear-gradient(135deg,var(--fridag) 0 2px,var(--fridag-soft) 2px 5px);border-color:var(--fridag)}
+  .chip.over{background:var(--alert);border-color:var(--alert)}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:12px;color:var(--ink-2)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+
+  /* ---------- layout ---------- */
+  .cols{display:grid;grid-template-columns:296px 1fr;gap:22px;margin-top:22px;align-items:start}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .panel + .panel{margin-top:18px}
+  h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:15px;margin:0 0 12px;color:var(--ink);font-weight:600}
+  .hint{font-size:12px;color:var(--ink-3);margin:-6px 0 12px}
+
+  .field{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+  .field label{color:var(--ink-2)}
+  input,select{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:5px 7px}
+  input[type=number]{width:66px;font-family:var(--mono);text-align:right}
+  input:focus-visible,select:focus-visible,button:focus-visible,.day:focus-visible{outline:2px solid var(--klemme);outline-offset:1px}
+
+  .hol{display:flex;align-items:center;gap:9px;padding:5px 0;border-top:1px solid #EDEFEE}
+  .hol:first-of-type{border-top:0}
+  .hol input[type=checkbox]{margin:0;accent-color:var(--hellig)}
+  .hol .nm{flex:1;line-height:1.25}
+  .hol .nm em{display:block;font-style:normal;font-size:11px;color:var(--ink-3)}
+  .hol .dt{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .hol.weekendfall .nm{color:var(--ink-3)}
+
+  /* ---------- calendar ---------- */
+  .months{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .m h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin:0 0 6px;color:var(--ink-2);display:flex;justify-content:space-between}
+  .m h3 b{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--ink-3)}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th{font-family:var(--mono);font-weight:500;font-size:10px;color:var(--ink-3);padding:2px 0;text-align:center}
+  th.wk{color:#C2C9C6}
+  td{padding:1px;text-align:center}
+  td.wk{font-family:var(--mono);font-size:9px;color:#C2C9C6;padding-right:3px}
+  .day{
+    font-family:var(--mono);font-size:11px;line-height:22px;height:22px;width:100%;
+    border:1px solid transparent;border-radius:2px;background:none;color:var(--ink);
+    cursor:pointer;padding:0;display:block;position:relative;
+  }
+  .day:hover:not(:disabled){border-color:var(--ink)}
+  .day:disabled{cursor:default;color:#C8CFCB}
+  .day.weekend{color:var(--ink-3);background:#F5F7F5}
+  .day.hellig{background:var(--hellig-soft);color:var(--hellig);font-weight:600}
+  .day.ferie{background:var(--ferie);color:#fff;border-color:var(--ferie)}
+  .day.fridag{background:var(--fridag);color:#fff;border-color:var(--fridag)}
+  .day.over{background:var(--alert);color:#fff;border-color:var(--alert)}
+  .day.past{opacity:.62}
+  .day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+  .day.pending{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .day.klemme::after{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--klemme)}
+  .day.ferie.klemme::after,.day.fridag.klemme::after{background:#fff}
+
+  /* ---------- periods ---------- */
+  .ptab{width:100%;border-collapse:collapse;table-layout:auto}
+  .ptab th{text-align:left;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
+  .ptab td{padding:7px 8px 7px 0;border-bottom:1px solid #EDEFEE;text-align:left;vertical-align:middle}
+  .ptab .num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  .ptab tr.past td:first-child{color:var(--ink-2)}
+  .tag{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid}
+  .tag.held{color:var(--ink-2);border-color:var(--line);background:#F5F7F5}
+  .tag.plan{color:var(--ferie);border-color:var(--ferie-soft);background:var(--ferie-soft)}
+  .ptab input[type=text]{width:100%;min-width:110px;border-color:transparent;background:transparent;padding:4px 5px}
+  .ptab input[type=text]:hover{border-color:var(--line)}
+  .ptab input[type=date]{font-family:var(--mono);font-size:12px}
+  .x{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:16px;line-height:1;padding:4px 6px;border-radius:2px}
+  .x:hover{color:var(--alert);background:var(--hellig-soft)}
+
+  button.btn{
+    font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:14px;
+    background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:2px;padding:6px 14px;cursor:pointer;
+  }
+  button.btn:hover{background:#1D3A5C}
+  button.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+  button.btn.ghost:hover{background:var(--ground);border-color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .msg{margin-top:10px;font-size:13px;color:var(--alert);min-height:18px}
+  .empty{color:var(--ink-3);padding:14px 0}
+
+  .klemmelist li{margin-bottom:7px;line-height:1.3}
+  .klemmelist{list-style:none;padding:0;margin:0;font-size:13px}
+  .klemmelist .d{font-family:var(--mono);color:var(--klemme);font-weight:500}
+  .klemmelist em{font-style:normal;color:var(--ink-3);font-size:12px;display:block}
+
+  footer{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;color:var(--ink-3);font-size:12px}
+
+  @media (max-width:1000px){.months{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:820px){.cols{grid-template-columns:1fr}.months{grid-template-columns:repeat(2,1fr)}h1{font-size:40px}}
+  @media (max-width:520px){.months{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Ferie<span>regnskab</span></h1>
+      <p class="sub">Klik en startdag og en slutdag i kalenderen for at lægge en ferie ind. Helligdage og weekender trækkes fra automatisk.</p>
+    </div>
+    <div class="yearpick">
+      <label for="year">År</label>
+      <select id="year"><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option></select>
+    </div>
+  </header>
+
+  <!-- klippekort -->
+  <section class="kort">
+    <div class="kort-top">
+      <div class="figs">
+        <div class="fig"><div class="n" id="f-held">13</div><div class="l">Afholdt</div></div>
+        <div class="fig"><div class="n" id="f-plan">17</div><div class="l">Planlagt</div></div>
+        <div class="fig left"><div class="n" id="f-left">0</div><div class="l">Tilbage at planlægge</div></div>
+        <div class="fig"><div class="n" id="f-total">30</div><div class="l">Dage i alt</div></div>
+      </div>
+      <div style="text-align:right">
+        <div class="l" style="font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--ink-2)">Ferie <span id="f-fsum" style="font-family:var(--mono)">25/25</span> &nbsp;·&nbsp; Feriefridage <span id="f-dsum" style="font-family:var(--mono)">5/5</span></div>
+      </div>
+    </div>
+    <div class="strip" id="strip" aria-hidden="true"><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-held"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="chip f-plan"></span><span class="gap"></span><span class="chip d-plan"></span><span class="chip d-plan"></span><span class="chip d-plan"></span><span class="chip d-plan"></span><span class="chip d-plan"></span></div>
+    <div class="legend">
+      <span><i style="background:var(--ferie);border-color:var(--ferie)"></i>Ferie afholdt</span>
+      <span><i style="background:repeating-linear-gradient(135deg,var(--ferie) 0 2px,var(--ferie-soft) 2px 5px);border-color:var(--ferie)"></i>Ferie planlagt</span>
+      <span><i style="background:var(--fridag);border-color:var(--fridag)"></i>Feriefridag afholdt</span>
+      <span><i style="background:repeating-linear-gradient(135deg,var(--fridag) 0 2px,var(--fridag-soft) 2px 5px);border-color:var(--fridag)"></i>Feriefridag planlagt</span>
+      <span><i></i>Ikke brugt</span>
+      <span><i style="background:var(--alert);border-color:var(--alert)"></i>Overtræk</span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <!-- sidebar -->
+    <aside>
+      <div class="panel">
+        <h2>Dine dage</h2>
+        <div class="field"><label for="in-ferie">Feriedage</label><input type="number" id="in-ferie" min="0" max="60" step="0.5"></div>
+        <div class="field"><label for="in-fridag">Feriefridage</label><input type="number" id="in-fridag" min="0" max="30" step="0.5"></div>
+        <div class="field"><label for="in-mode">Træk først fra</label>
+          <select id="in-mode">
+            <option value="ferie">Feriedage</option>
+            <option value="fridag">Feriefridage</option>
+          </select>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Dage tildeles i datorækkefølge. En enkelt ferie kan godt bruge begge puljer.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Helligdage</h2>
+        <p class="hint">Fjern fluebenet, hvis du skal arbejde den dag. Så tæller den som en feriedag, hvis du holder fri.</p>
+        <div id="holidays"><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Nytårsdag<em></em></span>
+      <span class="dt">1. januar</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Skærtorsdag<em></em></span>
+      <span class="dt">2. april</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Langfredag<em></em></span>
+      <span class="dt">3. april</span></label><label class="hol weekendfall"><input type="checkbox" checked="">
+      <span class="nm">Påskedag<em>Falder i weekenden</em></span>
+      <span class="dt">5. april</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">2. påskedag<em></em></span>
+      <span class="dt">6. april</span></label><label class="hol"><input type="checkbox">
+      <span class="nm">Store bededag<em>Afskaffet som helligdag i 2024</em></span>
+      <span class="dt">1. maj</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Kristi himmelfartsdag<em></em></span>
+      <span class="dt">14. maj</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">EIVA fridag<em>Din egen</em></span>
+      <span class="dt">15. maj</span><button class="x" type="button" title="Fjern">×</button></label><label class="hol weekendfall"><input type="checkbox" checked="">
+      <span class="nm">Pinsedag<em>Falder i weekenden</em></span>
+      <span class="dt">24. maj</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">2. pinsedag<em></em></span>
+      <span class="dt">25. maj</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Grundlovsdag<em>Ikke en officiel helligdag</em></span>
+      <span class="dt">5. juni</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Juleaftensdag<em>Ikke en officiel helligdag</em></span>
+      <span class="dt">24. december</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">1. juledag<em></em></span>
+      <span class="dt">25. december</span></label><label class="hol weekendfall"><input type="checkbox" checked="">
+      <span class="nm">2. juledag<em>Falder i weekenden</em></span>
+      <span class="dt">26. december</span></label><label class="hol"><input type="checkbox" checked="">
+      <span class="nm">Nytårsaftensdag<em>Ikke en officiel helligdag</em></span>
+      <span class="dt">31. december</span></label></div>
+        <div class="row" style="margin-top:12px">
+          <input type="date" id="hol-date" aria-label="Dato for egen fridag">
+          <input type="text" id="hol-name" placeholder="Egen lukkedag" aria-label="Navn" style="flex:1;min-width:90px">
+          <button class="btn ghost" id="hol-add">Tilføj</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Klemmedage</h2>
+        <p class="hint">Enlige arbejdsdage klemt inde mellem fridage. Én feriedag her giver flest sammenhængende fridage.</p>
+        <ul class="klemmelist" id="klemme"><li><span class="d">fredag 2. januar</span>
+      <em>1 dag → 4 sammenhængende fridage</em></li></ul>
+      </div>
+    </aside>
+
+    <!-- main -->
+    <main>
+      <div class="panel">
+        <h2>Kalender</h2>
+        <div class="msg" id="msg" role="status"></div>
+        <div class="months" id="months"><div class="m"><h3>Januar</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">1</td><td></td><td></td><td></td><td><button class="day hellig past" data-d="2026-01-01" disabled="" title="Torsdag 1. januar · Nytårsdag">1</button></td><td><button class="day ferie klemme past" data-d="2026-01-02" title="Fredag 2. januar · Ferie">2</button></td><td><button class="day weekend past" data-d="2026-01-03" disabled="" title="Lørdag 3. januar">3</button></td><td><button class="day weekend past" data-d="2026-01-04" disabled="" title="Søndag 4. januar">4</button></td></tr><tr><td class="wk">2</td><td><button class="day past" data-d="2026-01-05" title="Mandag 5. januar">5</button></td><td><button class="day past" data-d="2026-01-06" title="Tirsdag 6. januar">6</button></td><td><button class="day past" data-d="2026-01-07" title="Onsdag 7. januar">7</button></td><td><button class="day past" data-d="2026-01-08" title="Torsdag 8. januar">8</button></td><td><button class="day past" data-d="2026-01-09" title="Fredag 9. januar">9</button></td><td><button class="day weekend past" data-d="2026-01-10" disabled="" title="Lørdag 10. januar">10</button></td><td><button class="day weekend past" data-d="2026-01-11" disabled="" title="Søndag 11. januar">11</button></td></tr><tr><td class="wk">3</td><td><button class="day past" data-d="2026-01-12" title="Mandag 12. januar">12</button></td><td><button class="day past" data-d="2026-01-13" title="Tirsdag 13. januar">13</button></td><td><button class="day past" data-d="2026-01-14" title="Onsdag 14. januar">14</button></td><td><button class="day past" data-d="2026-01-15" title="Torsdag 15. januar">15</button></td><td><button class="day past" data-d="2026-01-16" title="Fredag 16. januar">16</button></td><td><button class="day weekend past" data-d="2026-01-17" disabled="" title="Lørdag 17. januar">17</button></td><td><button class="day weekend past" data-d="2026-01-18" disabled="" title="Søndag 18. januar">18</button></td></tr><tr><td class="wk">4</td><td><button class="day past" data-d="2026-01-19" title="Mandag 19. januar">19</button></td><td><button class="day past" data-d="2026-01-20" title="Tirsdag 20. januar">20</button></td><td><button class="day past" data-d="2026-01-21" title="Onsdag 21. januar">21</button></td><td><button class="day past" data-d="2026-01-22" title="Torsdag 22. januar">22</button></td><td><button class="day past" data-d="2026-01-23" title="Fredag 23. januar">23</button></td><td><button class="day weekend past" data-d="2026-01-24" disabled="" title="Lørdag 24. januar">24</button></td><td><button class="day weekend past" data-d="2026-01-25" disabled="" title="Søndag 25. januar">25</button></td></tr><tr><td class="wk">5</td><td><button class="day ferie past" data-d="2026-01-26" title="Mandag 26. januar · Skiferie (Østrig)">26</button></td><td><button class="day ferie past" data-d="2026-01-27" title="Tirsdag 27. januar · Skiferie (Østrig)">27</button></td><td><button class="day ferie past" data-d="2026-01-28" title="Onsdag 28. januar · Skiferie (Østrig)">28</button></td><td><button class="day ferie past" data-d="2026-01-29" title="Torsdag 29. januar · Skiferie (Østrig)">29</button></td><td><button class="day ferie past" data-d="2026-01-30" title="Fredag 30. januar · Skiferie (Østrig)">30</button></td><td><button class="day weekend past" data-d="2026-01-31" disabled="" title="Lørdag 31. januar">31</button></td><td></td></tr></tbody></table></div><div class="m"><h3>Februar</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">5</td><td></td><td></td><td></td><td></td><td></td><td></td><td><button class="day weekend past" data-d="2026-02-01" disabled="" title="Søndag 1. februar">1</button></td></tr><tr><td class="wk">6</td><td><button class="day past" data-d="2026-02-02" title="Mandag 2. februar">2</button></td><td><button class="day past" data-d="2026-02-03" title="Tirsdag 3. februar">3</button></td><td><button class="day past" data-d="2026-02-04" title="Onsdag 4. februar">4</button></td><td><button class="day past" data-d="2026-02-05" title="Torsdag 5. februar">5</button></td><td><button class="day past" data-d="2026-02-06" title="Fredag 6. februar">6</button></td><td><button class="day weekend past" data-d="2026-02-07" disabled="" title="Lørdag 7. februar">7</button></td><td><button class="day weekend past" data-d="2026-02-08" disabled="" title="Søndag 8. februar">8</button></td></tr><tr><td class="wk">7</td><td><button class="day past" data-d="2026-02-09" title="Mandag 9. februar">9</button></td><td><button class="day past" data-d="2026-02-10" title="Tirsdag 10. februar">10</button></td><td><button class="day past" data-d="2026-02-11" title="Onsdag 11. februar">11</button></td><td><button class="day ferie past" data-d="2026-02-12" title="Torsdag 12. februar · Skiferie">12</button></td><td><button class="day ferie past" data-d="2026-02-13" title="Fredag 13. februar · Skiferie">13</button></td><td><button class="day weekend past" data-d="2026-02-14" disabled="" title="Lørdag 14. februar">14</button></td><td><button class="day weekend past" data-d="2026-02-15" disabled="" title="Søndag 15. februar">15</button></td></tr><tr><td class="wk">8</td><td><button class="day past" data-d="2026-02-16" title="Mandag 16. februar">16</button></td><td><button class="day past" data-d="2026-02-17" title="Tirsdag 17. februar">17</button></td><td><button class="day past" data-d="2026-02-18" title="Onsdag 18. februar">18</button></td><td><button class="day past" data-d="2026-02-19" title="Torsdag 19. februar">19</button></td><td><button class="day past" data-d="2026-02-20" title="Fredag 20. februar">20</button></td><td><button class="day weekend past" data-d="2026-02-21" disabled="" title="Lørdag 21. februar">21</button></td><td><button class="day weekend past" data-d="2026-02-22" disabled="" title="Søndag 22. februar">22</button></td></tr><tr><td class="wk">9</td><td><button class="day past" data-d="2026-02-23" title="Mandag 23. februar">23</button></td><td><button class="day past" data-d="2026-02-24" title="Tirsdag 24. februar">24</button></td><td><button class="day past" data-d="2026-02-25" title="Onsdag 25. februar">25</button></td><td><button class="day past" data-d="2026-02-26" title="Torsdag 26. februar">26</button></td><td><button class="day past" data-d="2026-02-27" title="Fredag 27. februar">27</button></td><td><button class="day weekend past" data-d="2026-02-28" disabled="" title="Lørdag 28. februar">28</button></td><td></td></tr></tbody></table></div><div class="m"><h3>Marts</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">9</td><td></td><td></td><td></td><td></td><td></td><td></td><td><button class="day weekend past" data-d="2026-03-01" disabled="" title="Søndag 1. marts">1</button></td></tr><tr><td class="wk">10</td><td><button class="day past" data-d="2026-03-02" title="Mandag 2. marts">2</button></td><td><button class="day past" data-d="2026-03-03" title="Tirsdag 3. marts">3</button></td><td><button class="day past" data-d="2026-03-04" title="Onsdag 4. marts">4</button></td><td><button class="day past" data-d="2026-03-05" title="Torsdag 5. marts">5</button></td><td><button class="day past" data-d="2026-03-06" title="Fredag 6. marts">6</button></td><td><button class="day weekend past" data-d="2026-03-07" disabled="" title="Lørdag 7. marts">7</button></td><td><button class="day weekend past" data-d="2026-03-08" disabled="" title="Søndag 8. marts">8</button></td></tr><tr><td class="wk">11</td><td><button class="day past" data-d="2026-03-09" title="Mandag 9. marts">9</button></td><td><button class="day past" data-d="2026-03-10" title="Tirsdag 10. marts">10</button></td><td><button class="day past" data-d="2026-03-11" title="Onsdag 11. marts">11</button></td><td><button class="day past" data-d="2026-03-12" title="Torsdag 12. marts">12</button></td><td><button class="day past" data-d="2026-03-13" title="Fredag 13. marts">13</button></td><td><button class="day weekend past" data-d="2026-03-14" disabled="" title="Lørdag 14. marts">14</button></td><td><button class="day weekend past" data-d="2026-03-15" disabled="" title="Søndag 15. marts">15</button></td></tr><tr><td class="wk">12</td><td><button class="day past" data-d="2026-03-16" title="Mandag 16. marts">16</button></td><td><button class="day past" data-d="2026-03-17" title="Tirsdag 17. marts">17</button></td><td><button class="day past" data-d="2026-03-18" title="Onsdag 18. marts">18</button></td><td><button class="day past" data-d="2026-03-19" title="Torsdag 19. marts">19</button></td><td><button class="day past" data-d="2026-03-20" title="Fredag 20. marts">20</button></td><td><button class="day weekend past" data-d="2026-03-21" disabled="" title="Lørdag 21. marts">21</button></td><td><button class="day weekend past" data-d="2026-03-22" disabled="" title="Søndag 22. marts">22</button></td></tr><tr><td class="wk">13</td><td><button class="day past" data-d="2026-03-23" title="Mandag 23. marts">23</button></td><td><button class="day past" data-d="2026-03-24" title="Tirsdag 24. marts">24</button></td><td><button class="day past" data-d="2026-03-25" title="Onsdag 25. marts">25</button></td><td><button class="day past" data-d="2026-03-26" title="Torsdag 26. marts">26</button></td><td><button class="day past" data-d="2026-03-27" title="Fredag 27. marts">27</button></td><td><button class="day weekend past" data-d="2026-03-28" disabled="" title="Lørdag 28. marts">28</button></td><td><button class="day weekend past" data-d="2026-03-29" disabled="" title="Søndag 29. marts">29</button></td></tr><tr><td class="wk">14</td><td><button class="day past" data-d="2026-03-30" title="Mandag 30. marts">30</button></td><td><button class="day past" data-d="2026-03-31" title="Tirsdag 31. marts">31</button></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>April</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">14</td><td></td><td></td><td><button class="day past" data-d="2026-04-01" title="Onsdag 1. april">1</button></td><td><button class="day hellig past" data-d="2026-04-02" disabled="" title="Torsdag 2. april · Skærtorsdag">2</button></td><td><button class="day hellig past" data-d="2026-04-03" disabled="" title="Fredag 3. april · Langfredag">3</button></td><td><button class="day weekend past" data-d="2026-04-04" disabled="" title="Lørdag 4. april">4</button></td><td><button class="day weekend hellig past" data-d="2026-04-05" disabled="" title="Søndag 5. april · Påskedag">5</button></td></tr><tr><td class="wk">15</td><td><button class="day hellig past" data-d="2026-04-06" disabled="" title="Mandag 6. april · 2. påskedag">6</button></td><td><button class="day past" data-d="2026-04-07" title="Tirsdag 7. april">7</button></td><td><button class="day past" data-d="2026-04-08" title="Onsdag 8. april">8</button></td><td><button class="day past" data-d="2026-04-09" title="Torsdag 9. april">9</button></td><td><button class="day past" data-d="2026-04-10" title="Fredag 10. april">10</button></td><td><button class="day weekend past" data-d="2026-04-11" disabled="" title="Lørdag 11. april">11</button></td><td><button class="day weekend past" data-d="2026-04-12" disabled="" title="Søndag 12. april">12</button></td></tr><tr><td class="wk">16</td><td><button class="day past" data-d="2026-04-13" title="Mandag 13. april">13</button></td><td><button class="day past" data-d="2026-04-14" title="Tirsdag 14. april">14</button></td><td><button class="day past" data-d="2026-04-15" title="Onsdag 15. april">15</button></td><td><button class="day past" data-d="2026-04-16" title="Torsdag 16. april">16</button></td><td><button class="day past" data-d="2026-04-17" title="Fredag 17. april">17</button></td><td><button class="day weekend past" data-d="2026-04-18" disabled="" title="Lørdag 18. april">18</button></td><td><button class="day weekend past" data-d="2026-04-19" disabled="" title="Søndag 19. april">19</button></td></tr><tr><td class="wk">17</td><td><button class="day past" data-d="2026-04-20" title="Mandag 20. april">20</button></td><td><button class="day past" data-d="2026-04-21" title="Tirsdag 21. april">21</button></td><td><button class="day past" data-d="2026-04-22" title="Onsdag 22. april">22</button></td><td><button class="day past" data-d="2026-04-23" title="Torsdag 23. april">23</button></td><td><button class="day past" data-d="2026-04-24" title="Fredag 24. april">24</button></td><td><button class="day weekend past" data-d="2026-04-25" disabled="" title="Lørdag 25. april">25</button></td><td><button class="day weekend past" data-d="2026-04-26" disabled="" title="Søndag 26. april">26</button></td></tr><tr><td class="wk">18</td><td><button class="day past" data-d="2026-04-27" title="Mandag 27. april">27</button></td><td><button class="day past" data-d="2026-04-28" title="Tirsdag 28. april">28</button></td><td><button class="day past" data-d="2026-04-29" title="Onsdag 29. april">29</button></td><td><button class="day past" data-d="2026-04-30" title="Torsdag 30. april">30</button></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>Maj</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">18</td><td></td><td></td><td></td><td></td><td><button class="day past" data-d="2026-05-01" title="Fredag 1. maj">1</button></td><td><button class="day weekend past" data-d="2026-05-02" disabled="" title="Lørdag 2. maj">2</button></td><td><button class="day weekend past" data-d="2026-05-03" disabled="" title="Søndag 3. maj">3</button></td></tr><tr><td class="wk">19</td><td><button class="day past" data-d="2026-05-04" title="Mandag 4. maj">4</button></td><td><button class="day past" data-d="2026-05-05" title="Tirsdag 5. maj">5</button></td><td><button class="day past" data-d="2026-05-06" title="Onsdag 6. maj">6</button></td><td><button class="day past" data-d="2026-05-07" title="Torsdag 7. maj">7</button></td><td><button class="day past" data-d="2026-05-08" title="Fredag 8. maj">8</button></td><td><button class="day weekend past" data-d="2026-05-09" disabled="" title="Lørdag 9. maj">9</button></td><td><button class="day weekend past" data-d="2026-05-10" disabled="" title="Søndag 10. maj">10</button></td></tr><tr><td class="wk">20</td><td><button class="day past" data-d="2026-05-11" title="Mandag 11. maj">11</button></td><td><button class="day past" data-d="2026-05-12" title="Tirsdag 12. maj">12</button></td><td><button class="day past" data-d="2026-05-13" title="Onsdag 13. maj">13</button></td><td><button class="day hellig past" data-d="2026-05-14" disabled="" title="Torsdag 14. maj · Kristi himmelfartsdag">14</button></td><td><button class="day hellig past" data-d="2026-05-15" disabled="" title="Fredag 15. maj · EIVA fridag">15</button></td><td><button class="day weekend past" data-d="2026-05-16" disabled="" title="Lørdag 16. maj">16</button></td><td><button class="day weekend past" data-d="2026-05-17" disabled="" title="Søndag 17. maj">17</button></td></tr><tr><td class="wk">21</td><td><button class="day past" data-d="2026-05-18" title="Mandag 18. maj">18</button></td><td><button class="day past" data-d="2026-05-19" title="Tirsdag 19. maj">19</button></td><td><button class="day past" data-d="2026-05-20" title="Onsdag 20. maj">20</button></td><td><button class="day past" data-d="2026-05-21" title="Torsdag 21. maj">21</button></td><td><button class="day past" data-d="2026-05-22" title="Fredag 22. maj">22</button></td><td><button class="day weekend past" data-d="2026-05-23" disabled="" title="Lørdag 23. maj">23</button></td><td><button class="day weekend hellig past" data-d="2026-05-24" disabled="" title="Søndag 24. maj · Pinsedag">24</button></td></tr><tr><td class="wk">22</td><td><button class="day hellig past" data-d="2026-05-25" disabled="" title="Mandag 25. maj · 2. pinsedag">25</button></td><td><button class="day past" data-d="2026-05-26" title="Tirsdag 26. maj">26</button></td><td><button class="day past" data-d="2026-05-27" title="Onsdag 27. maj">27</button></td><td><button class="day past" data-d="2026-05-28" title="Torsdag 28. maj">28</button></td><td><button class="day past" data-d="2026-05-29" title="Fredag 29. maj">29</button></td><td><button class="day weekend past" data-d="2026-05-30" disabled="" title="Lørdag 30. maj">30</button></td><td><button class="day weekend past" data-d="2026-05-31" disabled="" title="Søndag 31. maj">31</button></td></tr></tbody></table></div><div class="m"><h3>Juni</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">23</td><td><button class="day past" data-d="2026-06-01" title="Mandag 1. juni">1</button></td><td><button class="day past" data-d="2026-06-02" title="Tirsdag 2. juni">2</button></td><td><button class="day past" data-d="2026-06-03" title="Onsdag 3. juni">3</button></td><td><button class="day past" data-d="2026-06-04" title="Torsdag 4. juni">4</button></td><td><button class="day hellig past" data-d="2026-06-05" disabled="" title="Fredag 5. juni · Grundlovsdag">5</button></td><td><button class="day weekend past" data-d="2026-06-06" disabled="" title="Lørdag 6. juni">6</button></td><td><button class="day weekend past" data-d="2026-06-07" disabled="" title="Søndag 7. juni">7</button></td></tr><tr><td class="wk">24</td><td><button class="day past" data-d="2026-06-08" title="Mandag 8. juni">8</button></td><td><button class="day past" data-d="2026-06-09" title="Tirsdag 9. juni">9</button></td><td><button class="day past" data-d="2026-06-10" title="Onsdag 10. juni">10</button></td><td><button class="day past" data-d="2026-06-11" title="Torsdag 11. juni">11</button></td><td><button class="day past" data-d="2026-06-12" title="Fredag 12. juni">12</button></td><td><button class="day weekend past" data-d="2026-06-13" disabled="" title="Lørdag 13. juni">13</button></td><td><button class="day weekend past" data-d="2026-06-14" disabled="" title="Søndag 14. juni">14</button></td></tr><tr><td class="wk">25</td><td><button class="day past" data-d="2026-06-15" title="Mandag 15. juni">15</button></td><td><button class="day past" data-d="2026-06-16" title="Tirsdag 16. juni">16</button></td><td><button class="day past" data-d="2026-06-17" title="Onsdag 17. juni">17</button></td><td><button class="day past" data-d="2026-06-18" title="Torsdag 18. juni">18</button></td><td><button class="day past" data-d="2026-06-19" title="Fredag 19. juni">19</button></td><td><button class="day weekend past" data-d="2026-06-20" disabled="" title="Lørdag 20. juni">20</button></td><td><button class="day weekend past" data-d="2026-06-21" disabled="" title="Søndag 21. juni">21</button></td></tr><tr><td class="wk">26</td><td><button class="day past" data-d="2026-06-22" title="Mandag 22. juni">22</button></td><td><button class="day past" data-d="2026-06-23" title="Tirsdag 23. juni">23</button></td><td><button class="day past" data-d="2026-06-24" title="Onsdag 24. juni">24</button></td><td><button class="day past" data-d="2026-06-25" title="Torsdag 25. juni">25</button></td><td><button class="day past" data-d="2026-06-26" title="Fredag 26. juni">26</button></td><td><button class="day weekend past" data-d="2026-06-27" disabled="" title="Lørdag 27. juni">27</button></td><td><button class="day weekend past" data-d="2026-06-28" disabled="" title="Søndag 28. juni">28</button></td></tr><tr><td class="wk">27</td><td><button class="day past" data-d="2026-06-29" title="Mandag 29. juni">29</button></td><td><button class="day past" data-d="2026-06-30" title="Tirsdag 30. juni">30</button></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>Juli</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">27</td><td></td><td></td><td><button class="day past" data-d="2026-07-01" title="Onsdag 1. juli">1</button></td><td><button class="day past" data-d="2026-07-02" title="Torsdag 2. juli">2</button></td><td><button class="day past" data-d="2026-07-03" title="Fredag 3. juli">3</button></td><td><button class="day weekend past" data-d="2026-07-04" disabled="" title="Lørdag 4. juli">4</button></td><td><button class="day weekend past" data-d="2026-07-05" disabled="" title="Søndag 5. juli">5</button></td></tr><tr><td class="wk">28</td><td><button class="day ferie past" data-d="2026-07-06" title="Mandag 6. juli · Sommerferie (Bornholm)">6</button></td><td><button class="day ferie past" data-d="2026-07-07" title="Tirsdag 7. juli · Sommerferie (Bornholm)">7</button></td><td><button class="day ferie past" data-d="2026-07-08" title="Onsdag 8. juli · Sommerferie (Bornholm)">8</button></td><td><button class="day ferie past" data-d="2026-07-09" title="Torsdag 9. juli · Sommerferie (Bornholm)">9</button></td><td><button class="day ferie past" data-d="2026-07-10" title="Fredag 10. juli · Sommerferie (Bornholm)">10</button></td><td><button class="day weekend past" data-d="2026-07-11" disabled="" title="Lørdag 11. juli">11</button></td><td><button class="day weekend past" data-d="2026-07-12" disabled="" title="Søndag 12. juli">12</button></td></tr><tr><td class="wk">29</td><td><button class="day past" data-d="2026-07-13" title="Mandag 13. juli">13</button></td><td><button class="day past" data-d="2026-07-14" title="Tirsdag 14. juli">14</button></td><td><button class="day past" data-d="2026-07-15" title="Onsdag 15. juli">15</button></td><td><button class="day past" data-d="2026-07-16" title="Torsdag 16. juli">16</button></td><td><button class="day past" data-d="2026-07-17" title="Fredag 17. juli">17</button></td><td><button class="day weekend past" data-d="2026-07-18" disabled="" title="Lørdag 18. juli">18</button></td><td><button class="day weekend past" data-d="2026-07-19" disabled="" title="Søndag 19. juli">19</button></td></tr><tr><td class="wk">30</td><td><button class="day today" data-d="2026-07-20" title="Mandag 20. juli">20</button></td><td><button class="day" data-d="2026-07-21" title="Tirsdag 21. juli">21</button></td><td><button class="day" data-d="2026-07-22" title="Onsdag 22. juli">22</button></td><td><button class="day" data-d="2026-07-23" title="Torsdag 23. juli">23</button></td><td><button class="day" data-d="2026-07-24" title="Fredag 24. juli">24</button></td><td><button class="day weekend" data-d="2026-07-25" disabled="" title="Lørdag 25. juli">25</button></td><td><button class="day weekend" data-d="2026-07-26" disabled="" title="Søndag 26. juli">26</button></td></tr><tr><td class="wk">31</td><td><button class="day" data-d="2026-07-27" title="Mandag 27. juli">27</button></td><td><button class="day" data-d="2026-07-28" title="Tirsdag 28. juli">28</button></td><td><button class="day" data-d="2026-07-29" title="Onsdag 29. juli">29</button></td><td><button class="day" data-d="2026-07-30" title="Torsdag 30. juli">30</button></td><td><button class="day" data-d="2026-07-31" title="Fredag 31. juli">31</button></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>August</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">31</td><td></td><td></td><td></td><td></td><td></td><td><button class="day weekend" data-d="2026-08-01" disabled="" title="Lørdag 1. august">1</button></td><td><button class="day weekend" data-d="2026-08-02" disabled="" title="Søndag 2. august">2</button></td></tr><tr><td class="wk">32</td><td><button class="day" data-d="2026-08-03" title="Mandag 3. august">3</button></td><td><button class="day" data-d="2026-08-04" title="Tirsdag 4. august">4</button></td><td><button class="day" data-d="2026-08-05" title="Onsdag 5. august">5</button></td><td><button class="day" data-d="2026-08-06" title="Torsdag 6. august">6</button></td><td><button class="day" data-d="2026-08-07" title="Fredag 7. august">7</button></td><td><button class="day weekend" data-d="2026-08-08" disabled="" title="Lørdag 8. august">8</button></td><td><button class="day weekend" data-d="2026-08-09" disabled="" title="Søndag 9. august">9</button></td></tr><tr><td class="wk">33</td><td><button class="day" data-d="2026-08-10" title="Mandag 10. august">10</button></td><td><button class="day" data-d="2026-08-11" title="Tirsdag 11. august">11</button></td><td><button class="day" data-d="2026-08-12" title="Onsdag 12. august">12</button></td><td><button class="day" data-d="2026-08-13" title="Torsdag 13. august">13</button></td><td><button class="day" data-d="2026-08-14" title="Fredag 14. august">14</button></td><td><button class="day weekend" data-d="2026-08-15" disabled="" title="Lørdag 15. august">15</button></td><td><button class="day weekend" data-d="2026-08-16" disabled="" title="Søndag 16. august">16</button></td></tr><tr><td class="wk">34</td><td><button class="day" data-d="2026-08-17" title="Mandag 17. august">17</button></td><td><button class="day" data-d="2026-08-18" title="Tirsdag 18. august">18</button></td><td><button class="day" data-d="2026-08-19" title="Onsdag 19. august">19</button></td><td><button class="day" data-d="2026-08-20" title="Torsdag 20. august">20</button></td><td><button class="day" data-d="2026-08-21" title="Fredag 21. august">21</button></td><td><button class="day weekend" data-d="2026-08-22" disabled="" title="Lørdag 22. august">22</button></td><td><button class="day weekend" data-d="2026-08-23" disabled="" title="Søndag 23. august">23</button></td></tr><tr><td class="wk">35</td><td><button class="day" data-d="2026-08-24" title="Mandag 24. august">24</button></td><td><button class="day" data-d="2026-08-25" title="Tirsdag 25. august">25</button></td><td><button class="day" data-d="2026-08-26" title="Onsdag 26. august">26</button></td><td><button class="day" data-d="2026-08-27" title="Torsdag 27. august">27</button></td><td><button class="day ferie" data-d="2026-08-28" title="Fredag 28. august · Diamand Bryllup">28</button></td><td><button class="day weekend" data-d="2026-08-29" disabled="" title="Lørdag 29. august">29</button></td><td><button class="day weekend" data-d="2026-08-30" disabled="" title="Søndag 30. august">30</button></td></tr><tr><td class="wk">36</td><td><button class="day" data-d="2026-08-31" title="Mandag 31. august">31</button></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>September</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">36</td><td></td><td><button class="day" data-d="2026-09-01" title="Tirsdag 1. september">1</button></td><td><button class="day" data-d="2026-09-02" title="Onsdag 2. september">2</button></td><td><button class="day" data-d="2026-09-03" title="Torsdag 3. september">3</button></td><td><button class="day" data-d="2026-09-04" title="Fredag 4. september">4</button></td><td><button class="day weekend" data-d="2026-09-05" disabled="" title="Lørdag 5. september">5</button></td><td><button class="day weekend" data-d="2026-09-06" disabled="" title="Søndag 6. september">6</button></td></tr><tr><td class="wk">37</td><td><button class="day ferie" data-d="2026-09-07" title="Mandag 7. september · Sommerferie (Albanien)">7</button></td><td><button class="day ferie" data-d="2026-09-08" title="Tirsdag 8. september · Sommerferie (Albanien)">8</button></td><td><button class="day ferie" data-d="2026-09-09" title="Onsdag 9. september · Sommerferie (Albanien)">9</button></td><td><button class="day ferie" data-d="2026-09-10" title="Torsdag 10. september · Sommerferie (Albanien)">10</button></td><td><button class="day ferie" data-d="2026-09-11" title="Fredag 11. september · Sommerferie (Albanien)">11</button></td><td><button class="day weekend" data-d="2026-09-12" disabled="" title="Lørdag 12. september">12</button></td><td><button class="day weekend" data-d="2026-09-13" disabled="" title="Søndag 13. september">13</button></td></tr><tr><td class="wk">38</td><td><button class="day ferie" data-d="2026-09-14" title="Mandag 14. september · Sommerferie (Albanien)">14</button></td><td><button class="day ferie" data-d="2026-09-15" title="Tirsdag 15. september · Sommerferie (Albanien)">15</button></td><td><button class="day ferie" data-d="2026-09-16" title="Onsdag 16. september · Sommerferie (Albanien)">16</button></td><td><button class="day" data-d="2026-09-17" title="Torsdag 17. september">17</button></td><td><button class="day" data-d="2026-09-18" title="Fredag 18. september">18</button></td><td><button class="day weekend" data-d="2026-09-19" disabled="" title="Lørdag 19. september">19</button></td><td><button class="day weekend" data-d="2026-09-20" disabled="" title="Søndag 20. september">20</button></td></tr><tr><td class="wk">39</td><td><button class="day" data-d="2026-09-21" title="Mandag 21. september">21</button></td><td><button class="day" data-d="2026-09-22" title="Tirsdag 22. september">22</button></td><td><button class="day" data-d="2026-09-23" title="Onsdag 23. september">23</button></td><td><button class="day" data-d="2026-09-24" title="Torsdag 24. september">24</button></td><td><button class="day" data-d="2026-09-25" title="Fredag 25. september">25</button></td><td><button class="day weekend" data-d="2026-09-26" disabled="" title="Lørdag 26. september">26</button></td><td><button class="day weekend" data-d="2026-09-27" disabled="" title="Søndag 27. september">27</button></td></tr><tr><td class="wk">40</td><td><button class="day" data-d="2026-09-28" title="Mandag 28. september">28</button></td><td><button class="day" data-d="2026-09-29" title="Tirsdag 29. september">29</button></td><td><button class="day" data-d="2026-09-30" title="Onsdag 30. september">30</button></td><td></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>Oktober</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">40</td><td></td><td></td><td></td><td><button class="day" data-d="2026-10-01" title="Torsdag 1. oktober">1</button></td><td><button class="day" data-d="2026-10-02" title="Fredag 2. oktober">2</button></td><td><button class="day weekend" data-d="2026-10-03" disabled="" title="Lørdag 3. oktober">3</button></td><td><button class="day weekend" data-d="2026-10-04" disabled="" title="Søndag 4. oktober">4</button></td></tr><tr><td class="wk">41</td><td><button class="day" data-d="2026-10-05" title="Mandag 5. oktober">5</button></td><td><button class="day" data-d="2026-10-06" title="Tirsdag 6. oktober">6</button></td><td><button class="day" data-d="2026-10-07" title="Onsdag 7. oktober">7</button></td><td><button class="day" data-d="2026-10-08" title="Torsdag 8. oktober">8</button></td><td><button class="day" data-d="2026-10-09" title="Fredag 9. oktober">9</button></td><td><button class="day weekend" data-d="2026-10-10" disabled="" title="Lørdag 10. oktober">10</button></td><td><button class="day weekend" data-d="2026-10-11" disabled="" title="Søndag 11. oktober">11</button></td></tr><tr><td class="wk">42</td><td><button class="day" data-d="2026-10-12" title="Mandag 12. oktober">12</button></td><td><button class="day" data-d="2026-10-13" title="Tirsdag 13. oktober">13</button></td><td><button class="day" data-d="2026-10-14" title="Onsdag 14. oktober">14</button></td><td><button class="day" data-d="2026-10-15" title="Torsdag 15. oktober">15</button></td><td><button class="day" data-d="2026-10-16" title="Fredag 16. oktober">16</button></td><td><button class="day weekend" data-d="2026-10-17" disabled="" title="Lørdag 17. oktober">17</button></td><td><button class="day weekend" data-d="2026-10-18" disabled="" title="Søndag 18. oktober">18</button></td></tr><tr><td class="wk">43</td><td><button class="day" data-d="2026-10-19" title="Mandag 19. oktober">19</button></td><td><button class="day" data-d="2026-10-20" title="Tirsdag 20. oktober">20</button></td><td><button class="day" data-d="2026-10-21" title="Onsdag 21. oktober">21</button></td><td><button class="day" data-d="2026-10-22" title="Torsdag 22. oktober">22</button></td><td><button class="day" data-d="2026-10-23" title="Fredag 23. oktober">23</button></td><td><button class="day weekend" data-d="2026-10-24" disabled="" title="Lørdag 24. oktober">24</button></td><td><button class="day weekend" data-d="2026-10-25" disabled="" title="Søndag 25. oktober">25</button></td></tr><tr><td class="wk">44</td><td><button class="day" data-d="2026-10-26" title="Mandag 26. oktober">26</button></td><td><button class="day" data-d="2026-10-27" title="Tirsdag 27. oktober">27</button></td><td><button class="day" data-d="2026-10-28" title="Onsdag 28. oktober">28</button></td><td><button class="day" data-d="2026-10-29" title="Torsdag 29. oktober">29</button></td><td><button class="day" data-d="2026-10-30" title="Fredag 30. oktober">30</button></td><td><button class="day weekend" data-d="2026-10-31" disabled="" title="Lørdag 31. oktober">31</button></td><td></td></tr></tbody></table></div><div class="m"><h3>November</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">44</td><td></td><td></td><td></td><td></td><td></td><td></td><td><button class="day weekend" data-d="2026-11-01" disabled="" title="Søndag 1. november">1</button></td></tr><tr><td class="wk">45</td><td><button class="day" data-d="2026-11-02" title="Mandag 2. november">2</button></td><td><button class="day" data-d="2026-11-03" title="Tirsdag 3. november">3</button></td><td><button class="day" data-d="2026-11-04" title="Onsdag 4. november">4</button></td><td><button class="day" data-d="2026-11-05" title="Torsdag 5. november">5</button></td><td><button class="day" data-d="2026-11-06" title="Fredag 6. november">6</button></td><td><button class="day weekend" data-d="2026-11-07" disabled="" title="Lørdag 7. november">7</button></td><td><button class="day weekend" data-d="2026-11-08" disabled="" title="Søndag 8. november">8</button></td></tr><tr><td class="wk">46</td><td><button class="day ferie" data-d="2026-11-09" title="Mandag 9. november · Efterårsferie">9</button></td><td><button class="day ferie" data-d="2026-11-10" title="Tirsdag 10. november · Efterårsferie">10</button></td><td><button class="day ferie" data-d="2026-11-11" title="Onsdag 11. november · Efterårsferie">11</button></td><td><button class="day fridag" data-d="2026-11-12" title="Torsdag 12. november · Efterårsferie">12</button></td><td><button class="day fridag" data-d="2026-11-13" title="Fredag 13. november · Efterårsferie">13</button></td><td><button class="day weekend" data-d="2026-11-14" disabled="" title="Lørdag 14. november">14</button></td><td><button class="day weekend" data-d="2026-11-15" disabled="" title="Søndag 15. november">15</button></td></tr><tr><td class="wk">47</td><td><button class="day" data-d="2026-11-16" title="Mandag 16. november">16</button></td><td><button class="day" data-d="2026-11-17" title="Tirsdag 17. november">17</button></td><td><button class="day" data-d="2026-11-18" title="Onsdag 18. november">18</button></td><td><button class="day" data-d="2026-11-19" title="Torsdag 19. november">19</button></td><td><button class="day" data-d="2026-11-20" title="Fredag 20. november">20</button></td><td><button class="day weekend" data-d="2026-11-21" disabled="" title="Lørdag 21. november">21</button></td><td><button class="day weekend" data-d="2026-11-22" disabled="" title="Søndag 22. november">22</button></td></tr><tr><td class="wk">48</td><td><button class="day" data-d="2026-11-23" title="Mandag 23. november">23</button></td><td><button class="day" data-d="2026-11-24" title="Tirsdag 24. november">24</button></td><td><button class="day" data-d="2026-11-25" title="Onsdag 25. november">25</button></td><td><button class="day" data-d="2026-11-26" title="Torsdag 26. november">26</button></td><td><button class="day" data-d="2026-11-27" title="Fredag 27. november">27</button></td><td><button class="day weekend" data-d="2026-11-28" disabled="" title="Lørdag 28. november">28</button></td><td><button class="day weekend" data-d="2026-11-29" disabled="" title="Søndag 29. november">29</button></td></tr><tr><td class="wk">49</td><td><button class="day" data-d="2026-11-30" title="Mandag 30. november">30</button></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div><div class="m"><h3>December</h3><table><thead><tr><th class="wk">uge</th><th>M</th><th>T</th><th>O</th><th>T</th><th>F</th><th>L</th><th>S</th></tr></thead><tbody><tr><td class="wk">49</td><td></td><td><button class="day" data-d="2026-12-01" title="Tirsdag 1. december">1</button></td><td><button class="day" data-d="2026-12-02" title="Onsdag 2. december">2</button></td><td><button class="day" data-d="2026-12-03" title="Torsdag 3. december">3</button></td><td><button class="day" data-d="2026-12-04" title="Fredag 4. december">4</button></td><td><button class="day weekend" data-d="2026-12-05" disabled="" title="Lørdag 5. december">5</button></td><td><button class="day weekend" data-d="2026-12-06" disabled="" title="Søndag 6. december">6</button></td></tr><tr><td class="wk">50</td><td><button class="day" data-d="2026-12-07" title="Mandag 7. december">7</button></td><td><button class="day" data-d="2026-12-08" title="Tirsdag 8. december">8</button></td><td><button class="day" data-d="2026-12-09" title="Onsdag 9. december">9</button></td><td><button class="day" data-d="2026-12-10" title="Torsdag 10. december">10</button></td><td><button class="day" data-d="2026-12-11" title="Fredag 11. december">11</button></td><td><button class="day weekend" data-d="2026-12-12" disabled="" title="Lørdag 12. december">12</button></td><td><button class="day weekend" data-d="2026-12-13" disabled="" title="Søndag 13. december">13</button></td></tr><tr><td class="wk">51</td><td><button class="day" data-d="2026-12-14" title="Mandag 14. december">14</button></td><td><button class="day" data-d="2026-12-15" title="Tirsdag 15. december">15</button></td><td><button class="day" data-d="2026-12-16" title="Onsdag 16. december">16</button></td><td><button class="day" data-d="2026-12-17" title="Torsdag 17. december">17</button></td><td><button class="day" data-d="2026-12-18" title="Fredag 18. december">18</button></td><td><button class="day weekend" data-d="2026-12-19" disabled="" title="Lørdag 19. december">19</button></td><td><button class="day weekend" data-d="2026-12-20" disabled="" title="Søndag 20. december">20</button></td></tr><tr><td class="wk">52</td><td><button class="day fridag" data-d="2026-12-21" title="Mandag 21. december · Juleferie">21</button></td><td><button class="day fridag" data-d="2026-12-22" title="Tirsdag 22. december · Juleferie">22</button></td><td><button class="day fridag" data-d="2026-12-23" title="Onsdag 23. december · Juleferie">23</button></td><td><button class="day hellig" data-d="2026-12-24" disabled="" title="Torsdag 24. december · Juleaftensdag">24</button></td><td><button class="day hellig" data-d="2026-12-25" disabled="" title="Fredag 25. december · 1. juledag">25</button></td><td><button class="day weekend hellig" data-d="2026-12-26" disabled="" title="Lørdag 26. december · 2. juledag">26</button></td><td><button class="day weekend" data-d="2026-12-27" disabled="" title="Søndag 27. december">27</button></td></tr><tr><td class="wk">53</td><td><button class="day" data-d="2026-12-28" title="Mandag 28. december">28</button></td><td><button class="day" data-d="2026-12-29" title="Tirsdag 29. december">29</button></td><td><button class="day" data-d="2026-12-30" title="Onsdag 30. december">30</button></td><td><button class="day hellig" data-d="2026-12-31" disabled="" title="Torsdag 31. december · Nytårsaftensdag">31</button></td><td></td><td></td><td></td></tr></tbody></table></div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Ferier</h2>
+        <table class="ptab" id="ptab">
+          <thead>
+            <tr>
+              <th style="width:26%">Navn</th>
+              <th>Fra</th>
+              <th>Til</th>
+              <th style="width:15%">Pulje</th>
+              <th class="num" style="width:9%">Dage</th>
+              <th style="width:11%">Status</th>
+              <th style="width:34px"></th>
+            </tr>
+          </thead>
+          <tbody id="pbody"><tr class="past">
+      <td><input type="text" value="Ferie" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-01-02" data-k="start"></td>
+      <td><input type="date" value="2026-01-02" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto">Automatisk</option>
+        <option value="ferie" selected="">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">1</td>
+      <td><span class="tag held">Afholdt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr class="past">
+      <td><input type="text" value="Skiferie (Østrig)" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-01-26" data-k="start"></td>
+      <td><input type="date" value="2026-01-30" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">5</td>
+      <td><span class="tag held">Afholdt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr class="past">
+      <td><input type="text" value="Skiferie" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-02-12" data-k="start"></td>
+      <td><input type="date" value="2026-02-13" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">2</td>
+      <td><span class="tag held">Afholdt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr class="past">
+      <td><input type="text" value="Sommerferie (Bornholm)" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-07-06" data-k="start"></td>
+      <td><input type="date" value="2026-07-10" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">5</td>
+      <td><span class="tag held">Afholdt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr>
+      <td><input type="text" value="Diamand Bryllup" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-08-28" data-k="start"></td>
+      <td><input type="date" value="2026-08-28" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">1</td>
+      <td><span class="tag plan">Planlagt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr>
+      <td><input type="text" value="Sommerferie (Albanien)" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-09-07" data-k="start"></td>
+      <td><input type="date" value="2026-09-16" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">8</td>
+      <td><span class="tag plan">Planlagt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr>
+      <td><input type="text" value="Efterårsferie" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-11-09" data-k="start"></td>
+      <td><input type="date" value="2026-11-13" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">5</td>
+      <td><span class="tag plan">Planlagt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr><tr>
+      <td><input type="text" value="Juleferie" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="2026-12-21" data-k="start"></td>
+      <td><input type="date" value="2026-12-23" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto" selected="">Automatisk</option>
+        <option value="ferie">Feriedage</option>
+        <option value="fridag">Feriefridage</option>
+      </select></td>
+      <td class="num">3</td>
+      <td><span class="tag plan">Planlagt</span></td>
+      <td><button class="x" title="Slet">×</button></td></tr></tbody>
+        </table>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="add-row">Tilføj ferie</button>
+          <button class="btn ghost" id="exp">Eksportér CSV</button>
+          <button class="btn ghost" id="imp-btn">Importér CSV</button>
+          <input type="file" id="imp" accept=".csv,text/csv" hidden="">
+          <span style="width:14px"></span>
+          <button class="btn ghost" id="bak">Gem backup</button>
+          <button class="btn ghost" id="res-btn">Indlæs backup</button>
+          <input type="file" id="res" accept=".json,application/json" hidden="">
+          <button class="btn ghost" id="reset">Nulstil år</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <span id="saved">Gemt 13.33 i denne browser.</span>
+    <span id="workleft">116 arbejdsdage tilbage i 2026</span>
+  </footer>
+</div>
+
+<script>
+/* ---------------- date helpers (UTC only) ---------------- */
+const D = (y,m,d) => new Date(Date.UTC(y,m,d));
+const iso = dt => dt.toISOString().slice(0,10);
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return D(y,m-1,d); };
+const addDays = (dt,n) => new Date(dt.getTime() + n*86400000);
+const dow = dt => dt.getUTCDay();                 // 0 = sun
+const isWeekend = dt => dow(dt)===0 || dow(dt)===6;
+const MONTHS = ['Januar','Februar','Marts','April','Maj','Juni','Juli','August','September','Oktober','November','December'];
+const DAYNM  = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+const fmt = s => { const d = parse(s); return d.getUTCDate()+'. '+MONTHS[d.getUTCMonth()].toLowerCase(); };
+function isoWeek(dt){
+  const t = new Date(dt.getTime());
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay()||7));
+  const y0 = D(t.getUTCFullYear(),0,1);
+  return Math.ceil(((t-y0)/86400000 + 1)/7);
+}
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,
+        f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+        i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31), da=((h+l-7*m+114)%31)+1;
+  return D(y,mo-1,da);
+}
+/* Danish public holidays + the days most workplaces close */
+function danishHolidays(y){
+  const E = easter(y);
+  const H = [
+    ['Nytårsdag',            iso(D(y,0,1)),      true,  ''],
+    ['Skærtorsdag',          iso(addDays(E,-3)), true,  ''],
+    ['Langfredag',           iso(addDays(E,-2)), true,  ''],
+    ['Påskedag',             iso(E),             true,  ''],
+    ['2. påskedag',          iso(addDays(E,1)),  true,  ''],
+    ['Store bededag',        iso(addDays(E,26)), false, 'Afskaffet som helligdag i 2024'],
+    ['Kristi himmelfartsdag',iso(addDays(E,39)), true,  ''],
+    ['Pinsedag',             iso(addDays(E,49)), true,  ''],
+    ['2. pinsedag',          iso(addDays(E,50)), true,  ''],
+    ['Grundlovsdag',         iso(D(y,5,5)),      true,  'Ikke en officiel helligdag'],
+    ['Juleaftensdag',        iso(D(y,11,24)),    true,  'Ikke en officiel helligdag'],
+    ['1. juledag',           iso(D(y,11,25)),    true,  ''],
+    ['2. juledag',           iso(D(y,11,26)),    true,  ''],
+    ['Nytårsaftensdag',      iso(D(y,11,31)),    true,  'Ikke en officiel helligdag']
+  ];
+  return H.map(([name,date,off,note]) => ({name,date,off,note,std:true}));
+}
+
+/* ---------------- state ---------------- */
+const TODAY = iso(new Date());
+const YEARS = [2025,2026,2027,2028];
+const uid = () => Math.random().toString(36).slice(2,9);
+let year = new Date().getUTCFullYear();
+if (!YEARS.includes(year)) year = 2026;
+
+const blankYear = y => ({
+  ferie: 25, fridag: 5, mode: 'ferie',
+  holidays: danishHolidays(y),
+  periods: []
+});
+let store = {};                       // year -> data
+let S = null;                         // current year data
+let pending = null;                   // first click of a range
+
+/* ---------------- persistence ---------------- */
+const KEY = 'ferieregnskab:v1';
+function stamp(t){
+  const el = document.getElementById('saved');
+  el.textContent = t;
+  el.style.color = /kan ikke/i.test(t) ? 'var(--alert)' : '';
+}
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(store));
+    const t = new Date().toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
+    stamp('Gemt ' + t + ' i denne browser.');
+  } catch(e){
+    stamp('Kan ikke gemme. Brug Gem backup, så mister du ikke noget.');
+  }
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) store = JSON.parse(raw);
+  } catch(e){ store = {}; }
+  YEARS.forEach(y => {
+    if (!store[y]) store[y] = blankYear(y);
+    else {                                            // refresh std holidays, keep the user's flueben
+      const std = danishHolidays(y);
+      const old = new Map(store[y].holidays.filter(h=>h.std).map(h=>[h.name,h.off]));
+      store[y].holidays = std.map(h => old.has(h.name) ? {...h, off: old.get(h.name)} : h)
+        .concat(store[y].holidays.filter(h=>!h.std));
+    }
+  });
+}
+
+/* ---------------- engine ---------------- */
+const holMap = () => new Map(S.holidays.filter(h=>h.off).map(h=>[h.date,h.name]));
+function isWorkday(dt, hm){ return !isWeekend(dt) && !hm.has(iso(dt)); }
+
+/** every chargeable day, in date order, with the pool it draws from */
+function ledger(){
+  const hm = holMap(), rows = [], seen = new Set();
+  const ps = [...S.periods].filter(p=>p.start && p.end && p.start <= p.end)
+                           .sort((a,b) => a.start.localeCompare(b.start));
+  for (const p of ps){
+    p._days = [];
+    for (let d = parse(p.start); iso(d) <= p.end; d = addDays(d,1)){
+      const k = iso(d);
+      if (k.slice(0,4) != year) continue;
+      if (!isWorkday(d, hm) || seen.has(k)) continue;
+      seen.add(k);
+      const row = {date:k, pid:p.id, pref:p.type};
+      rows.push(row); p._days.push(row);
+    }
+  }
+  // hand out days from the two pools
+  let f = S.ferie, d = S.fridag;
+  const order = S.mode === 'ferie' ? ['ferie','fridag'] : ['fridag','ferie'];
+  for (const r of rows){
+    const want = r.pref === 'auto' ? order : [r.pref, r.pref === 'ferie' ? 'fridag' : 'ferie'];
+    let pool = null;
+    for (const w of want){
+      if (w === 'ferie' && f > 0){ f--; pool = 'ferie'; break; }
+      if (w === 'fridag' && d > 0){ d--; pool = 'fridag'; break; }
+    }
+    r.pool = pool || 'over';
+    r.held = r.date < TODAY;
+  }
+  return rows;
+}
+
+function klemmedage(){
+  const hm = holMap(), out = [];
+  const free = dt => !isWorkday(dt, hm);
+  for (let dt = D(year,0,1); dt.getUTCFullYear() === year; dt = addDays(dt,1)){
+    if (!isWorkday(dt, hm)) continue;
+    if (!free(addDays(dt,-1)) || !free(addDays(dt,1))) continue;
+    let a = addDays(dt,-1); while (free(a)) a = addDays(a,-1);
+    let b = addDays(dt,1);  while (free(b)) b = addDays(b,1);
+    const span = Math.round((b - a)/86400000) - 1;
+    out.push({date: iso(dt), span, day: DAYNM[dow(dt)]});
+  }
+  return out;
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const rows = klemmeCacheRows = ledger();
+  const byDate = new Map(rows.map(r => [r.date, r]));
+  const hm = holMap();
+  const kl = klemmedage();
+  const klSet = new Set(kl.map(k=>k.date));
+
+  /* figures + klippekort */
+  const fHeld = rows.filter(r=>r.pool==='ferie' && r.held).length;
+  const fPlan = rows.filter(r=>r.pool==='ferie' && !r.held).length;
+  const dHeld = rows.filter(r=>r.pool==='fridag' && r.held).length;
+  const dPlan = rows.filter(r=>r.pool==='fridag' && !r.held).length;
+  const over  = rows.filter(r=>r.pool==='over').length;
+  const total = S.ferie + S.fridag;
+  const left  = total - (fHeld+fPlan+dHeld+dPlan);
+  document.getElementById('f-held').textContent  = fHeld + dHeld;
+  document.getElementById('f-plan').textContent  = fPlan + dPlan;
+  document.getElementById('f-left').textContent  = left;
+  document.getElementById('f-total').textContent = total;
+  document.getElementById('f-fsum').textContent  = (fHeld+fPlan) + '/' + S.ferie;
+  document.getElementById('f-dsum').textContent  = (dHeld+dPlan) + '/' + S.fridag;
+  document.querySelector('.fig.left').classList.toggle('over', left < 0 || over > 0);
+
+  const strip = document.getElementById('strip'); strip.innerHTML = '';
+  const chip = cls => { const s = document.createElement('span'); s.className = 'chip ' + cls; strip.appendChild(s); };
+  const nF = Math.floor(S.ferie), nD = Math.floor(S.fridag);
+  for (let i=0;i<nF;i++) chip(i < fHeld ? 'f-held' : i < fHeld+fPlan ? 'f-plan' : 'f-open');
+  const g = document.createElement('span'); g.className='gap'; strip.appendChild(g);
+  for (let i=0;i<nD;i++) chip(i < dHeld ? 'd-held' : i < dHeld+dPlan ? 'd-plan' : 'd-open');
+  for (let i=0;i<over;i++) chip('over');
+
+  /* holidays */
+  const hbox = document.getElementById('holidays'); hbox.innerHTML = '';
+  S.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(h => {
+    const wknd = isWeekend(parse(h.date));
+    const el = document.createElement('label');
+    el.className = 'hol' + (wknd ? ' weekendfall' : '');
+    el.innerHTML = `<input type="checkbox" ${h.off?'checked':''}>
+      <span class="nm">${h.name}<em>${wknd ? 'Falder i weekenden' : (h.note || '')}</em></span>
+      <span class="dt">${fmt(h.date)}</span>`;
+    el.querySelector('input').addEventListener('change', e => { h.off = e.target.checked; commit(); });
+    if (!h.std){
+      const x = document.createElement('button');
+      x.className = 'x'; x.type='button'; x.title = 'Fjern'; x.textContent = '×';
+      x.addEventListener('click', () => { S.holidays = S.holidays.filter(o=>o!==h); commit(); });
+      el.appendChild(x);
+    }
+    hbox.appendChild(el);
+  });
+
+  /* klemmedage */
+  const kbox = document.getElementById('klemme');
+  kbox.innerHTML = kl.length ? '' : '<li class="empty">Ingen i år.</li>';
+  kl.forEach(k => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="d">${k.day.toLowerCase()} ${fmt(k.date)}</span>
+      <em>1 dag &rarr; ${k.span} sammenhængende fridage</em>`;
+    kbox.appendChild(li);
+  });
+
+  /* calendar */
+  const box = document.getElementById('months'); box.innerHTML = '';
+  for (let m=0;m<12;m++){
+    const first = D(year,m,1), last = D(year,m+1,0);
+    const lead = (dow(first)+6)%7;                 // mandag = 0
+    const div = document.createElement('div'); div.className = 'm';
+    let h = `<h3>${MONTHS[m]}</h3><table><thead><tr><th class="wk">uge</th>`+
+            ['M','T','O','T','F','L','S'].map(d=>`<th>${d}</th>`).join('')+`</tr></thead><tbody>`;
+    let cells = [];
+    for (let i=0;i<lead;i++) cells.push(null);
+    for (let d=1; d<=last.getUTCDate(); d++) cells.push(D(year,m,d));
+    while (cells.length % 7) cells.push(null);
+    for (let w=0; w<cells.length/7; w++){
+      const week = cells.slice(w*7,w*7+7);
+      const anchor = week.find(Boolean);
+      h += `<tr><td class="wk">${anchor ? isoWeek(anchor) : ''}</td>`;
+      for (const dt of week){
+        if (!dt){ h += '<td></td>'; continue; }
+        const k = iso(dt), r = byDate.get(k);
+        const cls = ['day'];
+        if (isWeekend(dt)) cls.push('weekend');
+        if (hm.has(k)) cls.push('hellig');
+        if (r) cls.push(r.pool === 'over' ? 'over' : r.pool);
+        if (klSet.has(k) && !hm.has(k)) cls.push('klemme');
+        if (k < TODAY) cls.push('past');
+        if (k === TODAY) cls.push('today');
+        if (pending === k) cls.push('pending');
+        const busy = isWeekend(dt) || hm.has(k);
+        const t = hm.get(k) || (r ? (S.periods.find(p=>p.id===r.pid)||{}).name : '') || '';
+        h += `<td><button class="${cls.join(' ')}" data-d="${k}" ${busy && !r ? 'disabled':''}
+              title="${DAYNM[dow(dt)]} ${fmt(k)}${t ? ' · '+t : ''}">${dt.getUTCDate()}</button></td>`;
+      }
+      h += '</tr>';
+    }
+    div.innerHTML = h + '</tbody></table>';
+    box.appendChild(div);
+  }
+  box.querySelectorAll('.day:not(:disabled)').forEach(b =>
+    b.addEventListener('click', () => pick(b.dataset.d)));
+
+  /* periods */
+  const tb = document.getElementById('pbody'); tb.innerHTML = '';
+  const ps = [...S.periods].sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  if (!ps.length) tb.innerHTML = '<tr><td colspan="7" class="empty">Ingen ferier lagt ind endnu. Klik en startdag og en slutdag i kalenderen.</td></tr>';
+  ps.forEach(p => {
+    const days  = (p._days||[]).length;
+    const held  = days > 0 && (p._days||[]).every(r=>r.held);
+    const mixed = days > 0 && !held && (p._days||[]).some(r=>r.held);
+    const tr = document.createElement('tr');
+    if (held) tr.className = 'past';
+    tr.innerHTML = `
+      <td><input type="text" value="${(p.name||'').replace(/"/g,'&quot;')}" placeholder="Ferie" data-k="name"></td>
+      <td><input type="date" value="${p.start||''}" data-k="start"></td>
+      <td><input type="date" value="${p.end||''}" data-k="end"></td>
+      <td><select data-k="type">
+        <option value="auto"${p.type==='auto'?' selected':''}>Automatisk</option>
+        <option value="ferie"${p.type==='ferie'?' selected':''}>Feriedage</option>
+        <option value="fridag"${p.type==='fridag'?' selected':''}>Feriefridage</option>
+      </select></td>
+      <td class="num">${days}</td>
+      <td><span class="tag ${held?'held':'plan'}">${held?'Afholdt':mixed?'I gang':'Planlagt'}</span></td>
+      <td><button class="x" title="Slet">×</button></td>`;
+    tr.querySelectorAll('[data-k]').forEach(el =>
+      el.addEventListener('change', e => { p[e.target.dataset.k] = e.target.value; commit(); }));
+    tr.querySelector('.x').addEventListener('click', () => { S.periods = S.periods.filter(o=>o.id!==p.id); commit(); });
+    tb.appendChild(tr);
+  });
+
+  /* footer */
+  let wl = 0;
+  for (let dt = parse(TODAY); dt.getUTCFullYear() === year; dt = addDays(dt,1)) if (isWorkday(dt,hm)) wl++;
+  document.getElementById('workleft').textContent =
+    year >= new Date().getUTCFullYear() ? `${wl} arbejdsdage tilbage i ${year}` : '';
+}
+let klemmeCacheRows = [];
+
+function commit(){ render(); save(); }
+function msg(t){ document.getElementById('msg').textContent = t || ''; }
+
+/* click a start day, then an end day */
+function pick(k){
+  const hit = S.periods.find(p => p.start <= k && k <= p.end);
+  if (hit){ msg('Dagen ligger allerede i "' + (hit.name || 'en ferie') + '". Slet den nederst, hvis du vil lave den om.'); pending = null; render(); return; }
+  if (!pending){ pending = k; msg('Vælg slutdagen. Klik samme dag igen for én enkelt dag.'); render(); return; }
+  const a = pending < k ? pending : k, b = pending < k ? k : pending;
+  if (S.periods.some(p => a <= p.end && p.start <= b)){
+    msg('Perioden overlapper en ferie, du allerede har lagt ind.'); pending = null; render(); return;
+  }
+  S.periods.push({id:uid(), name:'', start:a, end:b, type:'auto'});
+  pending = null; msg(''); commit();
+}
+
+/* ---------------- CSV ---------------- */
+function toCSV(){
+  const rows = [['navn','fra','til','pulje','dage']];
+  [...S.periods].sort((a,b)=>(a.start||'').localeCompare(b.start||''))
+    .forEach(p => rows.push([p.name||'Ferie', p.start, p.end, p.type, (p._days||[]).length]));
+  return rows.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : v).join(';')).join('\r\n');
+}
+function fromCSV(txt){
+  const lines = txt.split(/\r?\n/).filter(l => l.trim());
+  const out = [];
+  lines.forEach((l,i) => {
+    const c = l.split(/[;,]/).map(s => s.trim().replace(/^"|"$/g,''));
+    if (i === 0 && /navn|name|fra|start/i.test(c[0]+c[1])) return;
+    const [name,start,end,type] = c;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start||'') || !/^\d{4}-\d{2}-\d{2}$/.test(end||'')) return;
+    out.push({id:uid(), name:name||'', start, end, type:['ferie','fridag','auto'].includes(type)?type:'auto'});
+  });
+  return out;
+}
+
+/* ---------------- wiring ---------------- */
+function bindYear(){
+  S = store[year];
+  document.getElementById('in-ferie').value  = S.ferie;
+  document.getElementById('in-fridag').value = S.fridag;
+  document.getElementById('in-mode').value   = S.mode;
+  pending = null; msg(''); render();
+}
+const ysel = document.getElementById('year');
+YEARS.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; ysel.appendChild(o); });
+ysel.value = year;
+ysel.addEventListener('change', e => { year = +e.target.value; bindYear(); });
+
+document.getElementById('in-ferie').addEventListener('change', e => { S.ferie = Math.max(0,+e.target.value||0); commit(); });
+document.getElementById('in-fridag').addEventListener('change', e => { S.fridag = Math.max(0,+e.target.value||0); commit(); });
+document.getElementById('in-mode').addEventListener('change', e => { S.mode = e.target.value; commit(); });
+
+document.getElementById('hol-add').addEventListener('click', () => {
+  const d = document.getElementById('hol-date').value;
+  const n = document.getElementById('hol-name').value.trim() || 'Lukkedag';
+  if (!d || d.slice(0,4) != year){ msg('Vælg en dato i ' + year + '.'); return; }
+  S.holidays.push({name:n, date:d, off:true, note:'Din egen', std:false});
+  document.getElementById('hol-date').value = ''; document.getElementById('hol-name').value = '';
+  msg(''); commit();
+});
+document.getElementById('add-row').addEventListener('click', () => {
+  S.periods.push({id:uid(), name:'', start:'', end:'', type:'auto'}); commit();
+});
+document.getElementById('exp').addEventListener('click', () => {
+  const blob = new Blob(['\ufeff' + toCSV()], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `ferie-${year}.csv`; a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById('imp-btn').addEventListener('click', () => document.getElementById('imp').click());
+document.getElementById('imp').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const rows = fromCSV(r.result);
+    if (!rows.length){ msg('Ingen ferier fundet i filen. Kolonner: navn;fra;til;pulje med datoer som 2026-07-13.'); return; }
+    const mine = rows.filter(p => p.start.slice(0,4) == year);
+    S.periods = S.periods.concat(mine.length ? mine : rows);
+    msg(`${(mine.length||rows.length)} ferier importeret.`); commit();
+  };
+  r.readAsText(f); e.target.value = '';
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm(`Nulstil ${year}? Ferier og helligdage sættes tilbage til udgangspunktet.`)) return;
+  store[year] = blankYear(year); bindYear(); save();
+});
+
+/* full backup: alle år, dage, helligdage og ferier */
+document.getElementById('bak').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(store,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ferieregnskab-backup-${TODAY}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('res-btn').addEventListener('click', () => document.getElementById('res').click());
+document.getElementById('res').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data || typeof data !== 'object' || !Object.keys(data).some(k => /^\d{4}$/.test(k))) throw 0;
+      if (!confirm('Indlæs backup? Det, du har nu, bliver overskrevet.')) return;
+      store = data;
+      YEARS.forEach(y => { if (!store[y]) store[y] = blankYear(y); });
+      bindYear(); save(); msg('Backup indlæst.');
+    } catch(err){ msg('Filen kunne ikke læses. Vælg en backup-fil fra Gem backup.'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+
+load(); bindYear();
+window.addEventListener('beforeunload', save);
+</script>
+
+
+</body></html>
